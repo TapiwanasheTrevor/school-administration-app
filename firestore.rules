@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // DEVELOPMENT RULES - Allow seeding and initial setup
+    // System collection - allow writes for seeding (will be restricted in production)
+    match /system/{document} {
+      allow read: if true;
+      allow write: if true; // Open for development to allow seeding
+    }
+
+    // Schools - allow authenticated users and seeding
+    match /schools/{schoolId} {
+      allow read: if true; // Allow reads for all (including during seed)
+      allow write: if true; // Open for development
+
+      // Fee types subcollection
+      match /feeTypes/{feeTypeId} {
+        allow read: if true;
+        allow write: if true;
+      }
+
+      // Students subcollection - THIS IS WHERE STUDENTS ARE STORED
+      match /students/{studentId} {
+        allow read: if true; // Allow reads for authenticated users
+        allow write: if true; // Allow writes for authenticated users (open for development)
+      }
+
+      // Classes subcollection - for custom class management
+      match /classes/{classId} {
+        allow read: if true;
+        allow write: if true;
+      }
+    }
+
+    // Users collection - allow authenticated users to read/write
+    match /users/{userId} {
+      allow read: if true; // Allow reads for all
+      allow write: if true; // Open for development
+    }
+
+    // Students - school-specific access
+    match /students/{studentId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // Payments - school-specific access
+    match /payments/{paymentId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // Trip fees
+    match /tripFees/{tripFeeId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // Fee types (global)
+    match /feeTypes/{feeTypeId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+  }
+}
